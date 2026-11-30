@@ -1002,5 +1002,11 @@
       <field type="float" name="yaw_rad" units="rad">INS heading, counter-clockwise from East (ENU); compass heading = 90 deg - yaw_rad. Not referenced to true North until the INS heading has been aligned.</field>
       <field type="float" name="climb_m_s" units="m/s">INS vertical velocity, positive up.</field>
     </message>
+    <message id="77080" name="LEAF_FC_LOOP_TIME">
+      <description>LeafFC main-loop execution time over a sliding window of config-racer.loop_time_window_s (drone to GS), sent periodically at config-target.fc_loop_time_publish_rate_hz. The loop overruns when p95_us exceeds loop_period_us.</description>
+      <field type="uint32_t" name="p95_us" units="us">95th percentile of the loop execution time over the window.</field>
+      <field type="uint32_t" name="max_us" units="us">Maximum loop execution time over the window.</field>
+      <field type="uint32_t" name="loop_period_us" units="us">Configured loop period.</field>
+    </message>
   </messages>
 </mavlink>
