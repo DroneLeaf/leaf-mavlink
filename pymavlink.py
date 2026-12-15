@@ -6184,6 +6184,7 @@ MAVLINK_MSG_ID_LEAF_GIMBAL_MANUAL_STATUS = 77076
 MAVLINK_MSG_ID_LEAF_ESC_MEAS = 77077
 MAVLINK_MSG_ID_LEAF_ARM_CLEARANCE_STATUS = 77078
 MAVLINK_MSG_ID_LEAF_RACER_NAV_STATE = 77079
+MAVLINK_MSG_ID_LEAF_FC_LOOP_TIME = 77080
 MAVLINK_MSG_ID_SYS_STATUS = 1
 MAVLINK_MSG_ID_SYSTEM_TIME = 2
 MAVLINK_MSG_ID_PING = 4
@@ -9734,6 +9735,49 @@ class MAVLink_leaf_racer_nav_state_message(MAVLink_message):
 # Define name on the class for backwards compatibility (it is now msgname).
 # Done with setattr to hide the class variable from mypy.
 setattr(MAVLink_leaf_racer_nav_state_message, "name", mavlink_msg_deprecated_name_property())
+
+
+class MAVLink_leaf_fc_loop_time_message(MAVLink_message):
+    """
+    LeafFC main-loop execution time over a sliding window of config-
+    racer.loop_time_window_s (drone to GS), sent periodically at
+    config-target.fc_loop_time_publish_rate_hz. The loop overruns when
+    p95_us exceeds loop_period_us.
+    """
+
+    id = MAVLINK_MSG_ID_LEAF_FC_LOOP_TIME
+    msgname = "LEAF_FC_LOOP_TIME"
+    fieldnames = ["p95_us", "max_us", "loop_period_us"]
+    ordered_fieldnames = ["p95_us", "max_us", "loop_period_us"]
+    fieldtypes = ["uint32_t", "uint32_t", "uint32_t"]
+    fielddisplays_by_name: Dict[str, str] = {}
+    fieldenums_by_name: Dict[str, str] = {}
+    fieldunits_by_name: Dict[str, str] = {"p95_us": "us", "max_us": "us", "loop_period_us": "us"}
+    native_format = bytearray(b"<III")
+    orders = [0, 1, 2]
+    lengths = [1, 1, 1]
+    array_lengths = [0, 0, 0]
+    crc_extra = 137
+    unpacker = struct.Struct("<III")
+    instance_field = None
+    instance_offset = -1
+
+    def __init__(self, p95_us: int, max_us: int, loop_period_us: int):
+        MAVLink_message.__init__(self, MAVLink_leaf_fc_loop_time_message.id, MAVLink_leaf_fc_loop_time_message.msgname)
+        self._fieldnames = MAVLink_leaf_fc_loop_time_message.fieldnames
+        self._instance_field = MAVLink_leaf_fc_loop_time_message.instance_field
+        self._instance_offset = MAVLink_leaf_fc_loop_time_message.instance_offset
+        self.p95_us = p95_us
+        self.max_us = max_us
+        self.loop_period_us = loop_period_us
+
+    def pack(self, mav: "MAVLink", force_mavlink1: bool = False) -> bytes:
+        return self._pack(mav, self.crc_extra, self.unpacker.pack(self.p95_us, self.max_us, self.loop_period_us), force_mavlink1=force_mavlink1)
+
+
+# Define name on the class for backwards compatibility (it is now msgname).
+# Done with setattr to hide the class variable from mypy.
+setattr(MAVLink_leaf_fc_loop_time_message, "name", mavlink_msg_deprecated_name_property())
 
 
 class MAVLink_sys_status_message(MAVLink_message):
@@ -21287,6 +21331,7 @@ mavlink_map: Dict[int, Type[MAVLink_message]] = {
     MAVLINK_MSG_ID_LEAF_ESC_MEAS: MAVLink_leaf_esc_meas_message,
     MAVLINK_MSG_ID_LEAF_ARM_CLEARANCE_STATUS: MAVLink_leaf_arm_clearance_status_message,
     MAVLINK_MSG_ID_LEAF_RACER_NAV_STATE: MAVLink_leaf_racer_nav_state_message,
+    MAVLINK_MSG_ID_LEAF_FC_LOOP_TIME: MAVLink_leaf_fc_loop_time_message,
     MAVLINK_MSG_ID_SYS_STATUS: MAVLink_sys_status_message,
     MAVLINK_MSG_ID_SYSTEM_TIME: MAVLink_system_time_message,
     MAVLINK_MSG_ID_PING: MAVLink_ping_message,
@@ -22965,7 +23010,7 @@ class MAVLink(object):
         box_height_norm           : Bounding-box height, normalized [0,1] (type:float)
         tracker_fps               : CV tracker frame rate, fps (type:float)
         is_healthy                : Tracker health (0=UNKNOWN,1=NOT_HEALTHY,2=HEALTHY) (type:uint8_t)
-        is_tracking               : Tracking status (0=UNKNOWN,1=IDLE,2=ACQUIRE,3=LOCK,4=LOST) (type:uint8_t)
+        is_tracking               : Tracking status (0=UNKNOWN,1=IDLE,2=ACQUIRE,3=LOCK,4=REACQUIRE) (type:uint8_t)
         estimator_valid           : CV tracker range/bearing estimator validity (0/1) (type:uint8_t)
         source_id                 : Id of the camera source that produced the bounding box. The consumer looks up the role configured for this source. (type:uint8_t)
 
@@ -22982,7 +23027,7 @@ class MAVLink(object):
         box_height_norm           : Bounding-box height, normalized [0,1] (type:float)
         tracker_fps               : CV tracker frame rate, fps (type:float)
         is_healthy                : Tracker health (0=UNKNOWN,1=NOT_HEALTHY,2=HEALTHY) (type:uint8_t)
-        is_tracking               : Tracking status (0=UNKNOWN,1=IDLE,2=ACQUIRE,3=LOCK,4=LOST) (type:uint8_t)
+        is_tracking               : Tracking status (0=UNKNOWN,1=IDLE,2=ACQUIRE,3=LOCK,4=REACQUIRE) (type:uint8_t)
         estimator_valid           : CV tracker range/bearing estimator validity (0/1) (type:uint8_t)
         source_id                 : Id of the camera source that produced the bounding box. The consumer looks up the role configured for this source. (type:uint8_t)
 
@@ -24116,6 +24161,34 @@ class MAVLink(object):
 
         """
         self.send(self.leaf_racer_nav_state_encode(roll_rad, pitch_rad, yaw_rad, climb_m_s), force_mavlink1=force_mavlink1)
+
+    def leaf_fc_loop_time_encode(self, p95_us: int, max_us: int, loop_period_us: int) -> MAVLink_leaf_fc_loop_time_message:
+        """
+        LeafFC main-loop execution time over a sliding window of config-
+        racer.loop_time_window_s (drone to GS), sent periodically at
+        config-target.fc_loop_time_publish_rate_hz. The loop overruns
+        when p95_us exceeds loop_period_us.
+
+        p95_us                    : 95th percentile of the loop execution time over the window. [us] (type:uint32_t)
+        max_us                    : Maximum loop execution time over the window. [us] (type:uint32_t)
+        loop_period_us            : Configured loop period. [us] (type:uint32_t)
+
+        """
+        return MAVLink_leaf_fc_loop_time_message(p95_us, max_us, loop_period_us)
+
+    def leaf_fc_loop_time_send(self, p95_us: int, max_us: int, loop_period_us: int, force_mavlink1: bool = False) -> None:
+        """
+        LeafFC main-loop execution time over a sliding window of config-
+        racer.loop_time_window_s (drone to GS), sent periodically at
+        config-target.fc_loop_time_publish_rate_hz. The loop overruns
+        when p95_us exceeds loop_period_us.
+
+        p95_us                    : 95th percentile of the loop execution time over the window. [us] (type:uint32_t)
+        max_us                    : Maximum loop execution time over the window. [us] (type:uint32_t)
+        loop_period_us            : Configured loop period. [us] (type:uint32_t)
+
+        """
+        self.send(self.leaf_fc_loop_time_encode(p95_us, max_us, loop_period_us), force_mavlink1=force_mavlink1)
 
     def sys_status_encode(self, onboard_control_sensors_present: int, onboard_control_sensors_enabled: int, onboard_control_sensors_health: int, load: int, voltage_battery: int, current_battery: int, battery_remaining: int, drop_rate_comm: int, errors_comm: int, errors_count1: int, errors_count2: int, errors_count3: int, errors_count4: int, onboard_control_sensors_present_extended: int = 0, onboard_control_sensors_enabled_extended: int = 0, onboard_control_sensors_health_extended: int = 0) -> MAVLink_sys_status_message:
         """

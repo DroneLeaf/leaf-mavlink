@@ -655,7 +655,7 @@
       <field type="float" name="box_height_norm">Bounding-box height, normalized [0,1]</field>
       <field type="float" name="tracker_fps">CV tracker frame rate, fps</field>
       <field type="uint8_t" name="is_healthy">Tracker health (0=UNKNOWN,1=NOT_HEALTHY,2=HEALTHY)</field>
-      <field type="uint8_t" name="is_tracking">Tracking status (0=UNKNOWN,1=IDLE,2=ACQUIRE,3=LOCK,4=LOST)</field>
+      <field type="uint8_t" name="is_tracking">Tracking status (0=UNKNOWN,1=IDLE,2=ACQUIRE,3=LOCK,4=REACQUIRE)</field>
       <field type="uint8_t" name="estimator_valid">CV tracker range/bearing estimator validity (0/1)</field>
       <field type="uint8_t" name="source_id">Id of the camera source that produced the bounding box. The consumer looks up the role configured for this source.</field>
     </message>
@@ -1007,6 +1007,12 @@
       <field type="uint32_t" name="p95_us" units="us">95th percentile of the loop execution time over the window.</field>
       <field type="uint32_t" name="max_us" units="us">Maximum loop execution time over the window.</field>
       <field type="uint32_t" name="loop_period_us" units="us">Configured loop period.</field>
+    </message>
+    <message id="77082" name="LEAF_VISION_LOCK_APPROVE_COMMAND">
+      <description>Ground-station approval of the vision tracker's current lock as the target (GS to drone). With config-racer.chasing_on_tracker_lock = refuel_on_external_command it switches CHASING to REFUEL while the tracker is locked; otherwise it has no effect. Each addressed packet is one approval; a lock that is lost and regained needs a new one.</description>
+      <field type="uint32_t" name="request_id">Ground station request correlation ID.</field>
+      <field type="uint8_t" name="target_system">Aircraft MAVLink system ID; broadcast is not accepted.</field>
+      <field type="uint8_t" name="target_component">LeafFC component ID.</field>
     </message>
   </messages>
 </mavlink>

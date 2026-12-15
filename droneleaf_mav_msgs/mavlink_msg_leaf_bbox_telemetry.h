@@ -11,7 +11,7 @@ typedef struct __mavlink_leaf_bbox_telemetry_t {
  float box_height_norm; /*<  Bounding-box height, normalized [0,1]*/
  float tracker_fps; /*<  CV tracker frame rate, fps*/
  uint8_t is_healthy; /*<  Tracker health (0=UNKNOWN,1=NOT_HEALTHY,2=HEALTHY)*/
- uint8_t is_tracking; /*<  Tracking status (0=UNKNOWN,1=IDLE,2=ACQUIRE,3=LOCK,4=LOST)*/
+ uint8_t is_tracking; /*<  Tracking status (0=UNKNOWN,1=IDLE,2=ACQUIRE,3=LOCK,4=REACQUIRE)*/
  uint8_t estimator_valid; /*<  CV tracker range/bearing estimator validity (0/1)*/
  uint8_t source_id; /*<  Id of the camera source that produced the bounding box. The consumer looks up the role configured for this source.*/
 } mavlink_leaf_bbox_telemetry_t;
@@ -71,7 +71,7 @@ typedef struct __mavlink_leaf_bbox_telemetry_t {
  * @param box_height_norm  Bounding-box height, normalized [0,1]
  * @param tracker_fps  CV tracker frame rate, fps
  * @param is_healthy  Tracker health (0=UNKNOWN,1=NOT_HEALTHY,2=HEALTHY)
- * @param is_tracking  Tracking status (0=UNKNOWN,1=IDLE,2=ACQUIRE,3=LOCK,4=LOST)
+ * @param is_tracking  Tracking status (0=UNKNOWN,1=IDLE,2=ACQUIRE,3=LOCK,4=REACQUIRE)
  * @param estimator_valid  CV tracker range/bearing estimator validity (0/1)
  * @param source_id  Id of the camera source that produced the bounding box. The consumer looks up the role configured for this source.
  * @return length of the message in bytes (excluding serial stream start sign)
@@ -124,7 +124,7 @@ static inline uint16_t mavlink_msg_leaf_bbox_telemetry_pack(uint8_t system_id, u
  * @param box_height_norm  Bounding-box height, normalized [0,1]
  * @param tracker_fps  CV tracker frame rate, fps
  * @param is_healthy  Tracker health (0=UNKNOWN,1=NOT_HEALTHY,2=HEALTHY)
- * @param is_tracking  Tracking status (0=UNKNOWN,1=IDLE,2=ACQUIRE,3=LOCK,4=LOST)
+ * @param is_tracking  Tracking status (0=UNKNOWN,1=IDLE,2=ACQUIRE,3=LOCK,4=REACQUIRE)
  * @param estimator_valid  CV tracker range/bearing estimator validity (0/1)
  * @param source_id  Id of the camera source that produced the bounding box. The consumer looks up the role configured for this source.
  * @return length of the message in bytes (excluding serial stream start sign)
@@ -180,7 +180,7 @@ static inline uint16_t mavlink_msg_leaf_bbox_telemetry_pack_status(uint8_t syste
  * @param box_height_norm  Bounding-box height, normalized [0,1]
  * @param tracker_fps  CV tracker frame rate, fps
  * @param is_healthy  Tracker health (0=UNKNOWN,1=NOT_HEALTHY,2=HEALTHY)
- * @param is_tracking  Tracking status (0=UNKNOWN,1=IDLE,2=ACQUIRE,3=LOCK,4=LOST)
+ * @param is_tracking  Tracking status (0=UNKNOWN,1=IDLE,2=ACQUIRE,3=LOCK,4=REACQUIRE)
  * @param estimator_valid  CV tracker range/bearing estimator validity (0/1)
  * @param source_id  Id of the camera source that produced the bounding box. The consumer looks up the role configured for this source.
  * @return length of the message in bytes (excluding serial stream start sign)
@@ -272,7 +272,7 @@ static inline uint16_t mavlink_msg_leaf_bbox_telemetry_encode_status(uint8_t sys
  * @param box_height_norm  Bounding-box height, normalized [0,1]
  * @param tracker_fps  CV tracker frame rate, fps
  * @param is_healthy  Tracker health (0=UNKNOWN,1=NOT_HEALTHY,2=HEALTHY)
- * @param is_tracking  Tracking status (0=UNKNOWN,1=IDLE,2=ACQUIRE,3=LOCK,4=LOST)
+ * @param is_tracking  Tracking status (0=UNKNOWN,1=IDLE,2=ACQUIRE,3=LOCK,4=REACQUIRE)
  * @param estimator_valid  CV tracker range/bearing estimator validity (0/1)
  * @param source_id  Id of the camera source that produced the bounding box. The consumer looks up the role configured for this source.
  */
@@ -431,7 +431,7 @@ static inline uint8_t mavlink_msg_leaf_bbox_telemetry_get_is_healthy(const mavli
 /**
  * @brief Get field is_tracking from leaf_bbox_telemetry message
  *
- * @return  Tracking status (0=UNKNOWN,1=IDLE,2=ACQUIRE,3=LOCK,4=LOST)
+ * @return  Tracking status (0=UNKNOWN,1=IDLE,2=ACQUIRE,3=LOCK,4=REACQUIRE)
  */
 static inline uint8_t mavlink_msg_leaf_bbox_telemetry_get_is_tracking(const mavlink_message_t* msg)
 {
