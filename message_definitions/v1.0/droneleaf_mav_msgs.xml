@@ -1008,6 +1008,12 @@
       <field type="uint32_t" name="max_us" units="us">Maximum loop execution time over the window.</field>
       <field type="uint32_t" name="loop_period_us" units="us">Configured loop period.</field>
     </message>
+    <message id="77081" name="LEAF_GIMBAL_MANUAL_ATTITUDE">
+      <description>The gimbal's measured joints (drone to GS), sent periodically at config-gimbal_allxf_40d.mavlink_manual_attitude_publish_rate_hz in every leaf-tracker state but LOCK, whether or not manual control is active. In LOCK it is not sent: LEAF_GIMBAL_MATCHED_ATTITUDE reports the joints of each measured frame there. A ground station reads the joints from LEAF_GIMBAL_MATCHED_ATTITUDE in LOCK and from this message in every other state. Pan is the inner joint, tilt the outer. True joint radians, the frame of LEAF_GIMBAL_MATCHED_ATTITUDE and of the manual setpoints: the C40D joint feedback mapped through config-gimbal's joint calibration (identical to the feedback when joint_calibration_enabled is false). It is where the camera points now, whatever setpoint is held, and it does not depend on leaf-tracker frames or on LEAF_GIMBAL_MANUAL_STATUS replies.</description>
+      <field type="double" name="pan_rad" units="rad">Measured pan joint, true joint.</field>
+      <field type="double" name="tilt_rad" units="rad">Measured tilt joint, true joint.</field>
+      <field type="uint8_t" name="valid">1 when the joints are a current C40D feedback sample; 0 when there is none (gimbal serial link dead or silent, stale feedback, session not ready). Ignore angles when 0.</field>
+    </message>
     <message id="77082" name="LEAF_VISION_LOCK_APPROVE_COMMAND">
       <description>Ground-station approval of the vision tracker's current lock as the target (GS to drone). With config-racer.chasing_on_tracker_lock = refuel_on_external_command it switches CHASING to REFUEL while the tracker is locked; otherwise it has no effect. Each addressed packet is one approval; a lock that is lost and regained needs a new one.</description>
       <field type="uint32_t" name="request_id">Ground station request correlation ID.</field>
