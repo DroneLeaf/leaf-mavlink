@@ -19,7 +19,7 @@ typedef struct __mavlink_leaf_gps_plan_chunk_t {
  uint16_t window_count; /*<  Total points in this atomic window.*/
  uint16_t offset; /*<  Chunk offset within window.*/
  uint8_t count; /*<  Valid array entries, 1 to 16.*/
- uint8_t kind; /*<  0 accepted route, 1 scheduled continuation, 2 sampled leader prediction, 3 last trimmed source.*/
+ uint8_t kind; /*<  0 accepted route, 1 scheduled continuation, 2 sampled leader prediction, 3 last trimmed source, 4 leader prior path (exact points; flags bit 2 = closed loop).*/
  uint8_t flags; /*<  Bit 0 full source included; bit 1 sampled approximation.*/
 } mavlink_leaf_gps_plan_chunk_t;
 
@@ -99,7 +99,7 @@ typedef struct __mavlink_leaf_gps_plan_chunk_t {
  * @param window_count  Total points in this atomic window.
  * @param offset  Chunk offset within window.
  * @param count  Valid array entries, 1 to 16.
- * @param kind  0 accepted route, 1 scheduled continuation, 2 sampled leader prediction, 3 last trimmed source.
+ * @param kind  0 accepted route, 1 scheduled continuation, 2 sampled leader prediction, 3 last trimmed source, 4 leader prior path (exact points; flags bit 2 = closed loop).
  * @param flags  Bit 0 full source included; bit 1 sampled approximation.
  * @param lat_1e7  Point latitudes.
  * @param lon_1e7  Point longitudes.
@@ -171,7 +171,7 @@ static inline uint16_t mavlink_msg_leaf_gps_plan_chunk_pack(uint8_t system_id, u
  * @param window_count  Total points in this atomic window.
  * @param offset  Chunk offset within window.
  * @param count  Valid array entries, 1 to 16.
- * @param kind  0 accepted route, 1 scheduled continuation, 2 sampled leader prediction, 3 last trimmed source.
+ * @param kind  0 accepted route, 1 scheduled continuation, 2 sampled leader prediction, 3 last trimmed source, 4 leader prior path (exact points; flags bit 2 = closed loop).
  * @param flags  Bit 0 full source included; bit 1 sampled approximation.
  * @param lat_1e7  Point latitudes.
  * @param lon_1e7  Point longitudes.
@@ -246,7 +246,7 @@ static inline uint16_t mavlink_msg_leaf_gps_plan_chunk_pack_status(uint8_t syste
  * @param window_count  Total points in this atomic window.
  * @param offset  Chunk offset within window.
  * @param count  Valid array entries, 1 to 16.
- * @param kind  0 accepted route, 1 scheduled continuation, 2 sampled leader prediction, 3 last trimmed source.
+ * @param kind  0 accepted route, 1 scheduled continuation, 2 sampled leader prediction, 3 last trimmed source, 4 leader prior path (exact points; flags bit 2 = closed loop).
  * @param flags  Bit 0 full source included; bit 1 sampled approximation.
  * @param lat_1e7  Point latitudes.
  * @param lon_1e7  Point longitudes.
@@ -357,7 +357,7 @@ static inline uint16_t mavlink_msg_leaf_gps_plan_chunk_encode_status(uint8_t sys
  * @param window_count  Total points in this atomic window.
  * @param offset  Chunk offset within window.
  * @param count  Valid array entries, 1 to 16.
- * @param kind  0 accepted route, 1 scheduled continuation, 2 sampled leader prediction, 3 last trimmed source.
+ * @param kind  0 accepted route, 1 scheduled continuation, 2 sampled leader prediction, 3 last trimmed source, 4 leader prior path (exact points; flags bit 2 = closed loop).
  * @param flags  Bit 0 full source included; bit 1 sampled approximation.
  * @param lat_1e7  Point latitudes.
  * @param lon_1e7  Point longitudes.
@@ -592,7 +592,7 @@ static inline uint8_t mavlink_msg_leaf_gps_plan_chunk_get_count(const mavlink_me
 /**
  * @brief Get field kind from leaf_gps_plan_chunk message
  *
- * @return  0 accepted route, 1 scheduled continuation, 2 sampled leader prediction, 3 last trimmed source.
+ * @return  0 accepted route, 1 scheduled continuation, 2 sampled leader prediction, 3 last trimmed source, 4 leader prior path (exact points; flags bit 2 = closed loop).
  */
 static inline uint8_t mavlink_msg_leaf_gps_plan_chunk_get_kind(const mavlink_message_t* msg)
 {

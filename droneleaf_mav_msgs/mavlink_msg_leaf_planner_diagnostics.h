@@ -30,7 +30,7 @@ typedef struct __mavlink_leaf_planner_diagnostics_t {
  float leader_speed_mps; /*<  Prediction speed at solve time, metres per second.*/
  float follower_speed_mps; /*<  Horizontal follower speed at solve time, metres per second.*/
  float route_progress_m; /*<  Distance along the retained or accepted planner path, metres.*/
- uint8_t prediction_model; /*<  0 linear, 1 quadratic, 2 circular.*/
+ uint8_t prediction_model; /*<  0 linear, 1 quadratic, 2 circular, 3 path.*/
  uint8_t outcome; /*<  0 unavailable, 1 accepted, 2 retained, 3 rejected, 4 chasing.*/
  uint8_t flags; /*<  Bit 0 candidate feasible, bit 1 budget exceeded, bit 2 capacity exceeded, bit 3 front approach.*/
  uint8_t family; /*<  lfp Family.*/
@@ -159,7 +159,7 @@ typedef struct __mavlink_leaf_planner_diagnostics_t {
  * @param leader_speed_mps  Prediction speed at solve time, metres per second.
  * @param follower_speed_mps  Horizontal follower speed at solve time, metres per second.
  * @param route_progress_m  Distance along the retained or accepted planner path, metres.
- * @param prediction_model  0 linear, 1 quadratic, 2 circular.
+ * @param prediction_model  0 linear, 1 quadratic, 2 circular, 3 path.
  * @param outcome  0 unavailable, 1 accepted, 2 retained, 3 rejected, 4 chasing.
  * @param flags  Bit 0 candidate feasible, bit 1 budget exceeded, bit 2 capacity exceeded, bit 3 front approach.
  * @param family  lfp Family.
@@ -281,7 +281,7 @@ static inline uint16_t mavlink_msg_leaf_planner_diagnostics_pack(uint8_t system_
  * @param leader_speed_mps  Prediction speed at solve time, metres per second.
  * @param follower_speed_mps  Horizontal follower speed at solve time, metres per second.
  * @param route_progress_m  Distance along the retained or accepted planner path, metres.
- * @param prediction_model  0 linear, 1 quadratic, 2 circular.
+ * @param prediction_model  0 linear, 1 quadratic, 2 circular, 3 path.
  * @param outcome  0 unavailable, 1 accepted, 2 retained, 3 rejected, 4 chasing.
  * @param flags  Bit 0 candidate feasible, bit 1 budget exceeded, bit 2 capacity exceeded, bit 3 front approach.
  * @param family  lfp Family.
@@ -406,7 +406,7 @@ static inline uint16_t mavlink_msg_leaf_planner_diagnostics_pack_status(uint8_t 
  * @param leader_speed_mps  Prediction speed at solve time, metres per second.
  * @param follower_speed_mps  Horizontal follower speed at solve time, metres per second.
  * @param route_progress_m  Distance along the retained or accepted planner path, metres.
- * @param prediction_model  0 linear, 1 quadratic, 2 circular.
+ * @param prediction_model  0 linear, 1 quadratic, 2 circular, 3 path.
  * @param outcome  0 unavailable, 1 accepted, 2 retained, 3 rejected, 4 chasing.
  * @param flags  Bit 0 candidate feasible, bit 1 budget exceeded, bit 2 capacity exceeded, bit 3 front approach.
  * @param family  lfp Family.
@@ -567,7 +567,7 @@ static inline uint16_t mavlink_msg_leaf_planner_diagnostics_encode_status(uint8_
  * @param leader_speed_mps  Prediction speed at solve time, metres per second.
  * @param follower_speed_mps  Horizontal follower speed at solve time, metres per second.
  * @param route_progress_m  Distance along the retained or accepted planner path, metres.
- * @param prediction_model  0 linear, 1 quadratic, 2 circular.
+ * @param prediction_model  0 linear, 1 quadratic, 2 circular, 3 path.
  * @param outcome  0 unavailable, 1 accepted, 2 retained, 3 rejected, 4 chasing.
  * @param flags  Bit 0 candidate feasible, bit 1 budget exceeded, bit 2 capacity exceeded, bit 3 front approach.
  * @param family  lfp Family.
@@ -1012,7 +1012,7 @@ static inline float mavlink_msg_leaf_planner_diagnostics_get_route_progress_m(co
 /**
  * @brief Get field prediction_model from leaf_planner_diagnostics message
  *
- * @return  0 linear, 1 quadratic, 2 circular.
+ * @return  0 linear, 1 quadratic, 2 circular, 3 path.
  */
 static inline uint8_t mavlink_msg_leaf_planner_diagnostics_get_prediction_model(const mavlink_message_t* msg)
 {

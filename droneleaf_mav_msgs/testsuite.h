@@ -5015,6 +5015,91 @@ static void mavlink_test_leaf_vision_lock_approve_command(uint8_t system_id, uin
 #endif
 }
 
+static void mavlink_test_leaf_leader_prior_status(uint8_t system_id, uint8_t component_id, mavlink_message_t *last_msg)
+{
+#ifdef MAVLINK_STATUS_FLAG_OUT_MAVLINK1
+    mavlink_status_t *status = mavlink_get_channel_status(MAVLINK_COMM_0);
+        if ((status->flags & MAVLINK_STATUS_FLAG_OUT_MAVLINK1) && MAVLINK_MSG_ID_LEAF_LEADER_PRIOR_STATUS >= 256) {
+            return;
+        }
+#endif
+    mavlink_message_t msg;
+        uint8_t buffer[MAVLINK_MAX_PACKET_LEN];
+        uint16_t i;
+    mavlink_leaf_leader_prior_status_t packet_in = {
+        93372036854775807ULL,963497880,963498088,129.0,157.0,185.0,213.0,241.0,19107,247,58,125,192,3,70,"STUVWXYZABCDEFGHIJKLMNO",93372036854780091ULL,963501416,683.0,739.0,689.0,717.0,745.0,773.0,801.0,829.0,109
+    };
+    mavlink_leaf_leader_prior_status_t packet1, packet2;
+        memset(&packet1, 0, sizeof(packet1));
+        packet1.sample_time_us = packet_in.sample_time_us;
+        packet1.revision = packet_in.revision;
+        packet1.name_hash = packet_in.name_hash;
+        packet1.length_m = packet_in.length_m;
+        packet1.progress_m = packet_in.progress_m;
+        packet1.cross_track_m = packet_in.cross_track_m;
+        packet1.along_speed_mps = packet_in.along_speed_mps;
+        packet1.max_cross_track_m = packet_in.max_cross_track_m;
+        packet1.points = packet_in.points;
+        packet1.leader_system = packet_in.leader_system;
+        packet1.leader_component = packet_in.leader_component;
+        packet1.state = packet_in.state;
+        packet1.active_model = packet_in.active_model;
+        packet1.closed = packet_in.closed;
+        packet1.source = packet_in.source;
+        packet1.session_id = packet_in.session_id;
+        packet1.deviation_count = packet_in.deviation_count;
+        packet1.centre_lat_deg = packet_in.centre_lat_deg;
+        packet1.centre_lon_deg = packet_in.centre_lon_deg;
+        packet1.east_m = packet_in.east_m;
+        packet1.north_m = packet_in.north_m;
+        packet1.rotation_rad = packet_in.rotation_rad;
+        packet1.scale = packet_in.scale;
+        packet1.confirmation_s = packet_in.confirmation_s;
+        packet1.required_s = packet_in.required_s;
+        packet1.alignment_held = packet_in.alignment_held;
+        
+        mav_array_memcpy(packet1.name, packet_in.name, sizeof(char)*24);
+        
+#ifdef MAVLINK_STATUS_FLAG_OUT_MAVLINK1
+        if (status->flags & MAVLINK_STATUS_FLAG_OUT_MAVLINK1) {
+           // cope with extensions
+           memset(MAVLINK_MSG_ID_LEAF_LEADER_PRIOR_STATUS_MIN_LEN + (char *)&packet1, 0, sizeof(packet1)-MAVLINK_MSG_ID_LEAF_LEADER_PRIOR_STATUS_MIN_LEN);
+        }
+#endif
+        memset(&packet2, 0, sizeof(packet2));
+    mavlink_msg_leaf_leader_prior_status_encode(system_id, component_id, &msg, &packet1);
+    mavlink_msg_leaf_leader_prior_status_decode(&msg, &packet2);
+        MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
+
+        memset(&packet2, 0, sizeof(packet2));
+    mavlink_msg_leaf_leader_prior_status_pack(system_id, component_id, &msg , packet1.sample_time_us , packet1.revision , packet1.name_hash , packet1.length_m , packet1.progress_m , packet1.cross_track_m , packet1.along_speed_mps , packet1.max_cross_track_m , packet1.points , packet1.leader_system , packet1.leader_component , packet1.state , packet1.active_model , packet1.closed , packet1.source , packet1.name , packet1.session_id , packet1.deviation_count , packet1.centre_lat_deg , packet1.centre_lon_deg , packet1.east_m , packet1.north_m , packet1.rotation_rad , packet1.scale , packet1.confirmation_s , packet1.required_s , packet1.alignment_held );
+    mavlink_msg_leaf_leader_prior_status_decode(&msg, &packet2);
+        MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
+
+        memset(&packet2, 0, sizeof(packet2));
+    mavlink_msg_leaf_leader_prior_status_pack_chan(system_id, component_id, MAVLINK_COMM_0, &msg , packet1.sample_time_us , packet1.revision , packet1.name_hash , packet1.length_m , packet1.progress_m , packet1.cross_track_m , packet1.along_speed_mps , packet1.max_cross_track_m , packet1.points , packet1.leader_system , packet1.leader_component , packet1.state , packet1.active_model , packet1.closed , packet1.source , packet1.name , packet1.session_id , packet1.deviation_count , packet1.centre_lat_deg , packet1.centre_lon_deg , packet1.east_m , packet1.north_m , packet1.rotation_rad , packet1.scale , packet1.confirmation_s , packet1.required_s , packet1.alignment_held );
+    mavlink_msg_leaf_leader_prior_status_decode(&msg, &packet2);
+        MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
+
+        memset(&packet2, 0, sizeof(packet2));
+        mavlink_msg_to_send_buffer(buffer, &msg);
+        for (i=0; i<mavlink_msg_get_send_buffer_length(&msg); i++) {
+            comm_send_ch(MAVLINK_COMM_0, buffer[i]);
+        }
+    mavlink_msg_leaf_leader_prior_status_decode(last_msg, &packet2);
+        MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
+        
+        memset(&packet2, 0, sizeof(packet2));
+    mavlink_msg_leaf_leader_prior_status_send(MAVLINK_COMM_1 , packet1.sample_time_us , packet1.revision , packet1.name_hash , packet1.length_m , packet1.progress_m , packet1.cross_track_m , packet1.along_speed_mps , packet1.max_cross_track_m , packet1.points , packet1.leader_system , packet1.leader_component , packet1.state , packet1.active_model , packet1.closed , packet1.source , packet1.name , packet1.session_id , packet1.deviation_count , packet1.centre_lat_deg , packet1.centre_lon_deg , packet1.east_m , packet1.north_m , packet1.rotation_rad , packet1.scale , packet1.confirmation_s , packet1.required_s , packet1.alignment_held );
+    mavlink_msg_leaf_leader_prior_status_decode(last_msg, &packet2);
+        MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
+
+#ifdef MAVLINK_HAVE_GET_MESSAGE_INFO
+    MAVLINK_ASSERT(mavlink_get_message_info_by_name("LEAF_LEADER_PRIOR_STATUS") != NULL);
+    MAVLINK_ASSERT(mavlink_get_message_info_by_id(MAVLINK_MSG_ID_LEAF_LEADER_PRIOR_STATUS) != NULL);
+#endif
+}
+
 static void mavlink_test_droneleaf_mav_msgs(uint8_t system_id, uint8_t component_id, mavlink_message_t *last_msg)
 {
     mavlink_test_leaf_mode(system_id, component_id, last_msg);
@@ -5096,6 +5181,7 @@ static void mavlink_test_droneleaf_mav_msgs(uint8_t system_id, uint8_t component
     mavlink_test_leaf_fc_loop_time(system_id, component_id, last_msg);
     mavlink_test_leaf_gimbal_manual_attitude(system_id, component_id, last_msg);
     mavlink_test_leaf_vision_lock_approve_command(system_id, component_id, last_msg);
+    mavlink_test_leaf_leader_prior_status(system_id, component_id, last_msg);
 }
 
 #ifdef __cplusplus

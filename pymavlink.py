@@ -16,7 +16,7 @@ from builtins import object, range
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple, Type, Union, cast
 
 WIRE_PROTOCOL_VERSION = "2.0"
-DIALECT = "pymavlink"
+DIALECT = "dl_py"
 
 PROTOCOL_MARKER_V1 = 0xFE
 PROTOCOL_MARKER_V2 = 0xFD
@@ -6185,6 +6185,9 @@ MAVLINK_MSG_ID_LEAF_ESC_MEAS = 77077
 MAVLINK_MSG_ID_LEAF_ARM_CLEARANCE_STATUS = 77078
 MAVLINK_MSG_ID_LEAF_RACER_NAV_STATE = 77079
 MAVLINK_MSG_ID_LEAF_FC_LOOP_TIME = 77080
+MAVLINK_MSG_ID_LEAF_GIMBAL_MANUAL_ATTITUDE = 77081
+MAVLINK_MSG_ID_LEAF_VISION_LOCK_APPROVE_COMMAND = 77082
+MAVLINK_MSG_ID_LEAF_LEADER_PRIOR_STATUS = 77083
 MAVLINK_MSG_ID_SYS_STATUS = 1
 MAVLINK_MSG_ID_SYSTEM_TIME = 2
 MAVLINK_MSG_ID_PING = 4
@@ -9778,6 +9781,172 @@ class MAVLink_leaf_fc_loop_time_message(MAVLink_message):
 # Define name on the class for backwards compatibility (it is now msgname).
 # Done with setattr to hide the class variable from mypy.
 setattr(MAVLink_leaf_fc_loop_time_message, "name", mavlink_msg_deprecated_name_property())
+
+
+class MAVLink_leaf_gimbal_manual_attitude_message(MAVLink_message):
+    """
+    The gimbal's measured joints (drone to GS), sent periodically at
+    config-gimbal_allxf_40d.mavlink_manual_attitude_publish_rate_hz in
+    every leaf-tracker state but LOCK, whether or not manual control
+    is active. In LOCK it is not sent: LEAF_GIMBAL_MATCHED_ATTITUDE
+    reports the joints of each measured frame there. A ground station
+    reads the joints from LEAF_GIMBAL_MATCHED_ATTITUDE in LOCK and
+    from this message in every other state. Pan is the inner joint,
+    tilt the outer. True joint radians, the frame of
+    LEAF_GIMBAL_MATCHED_ATTITUDE and of the manual setpoints: the C40D
+    joint feedback mapped through config-gimbal's joint calibration
+    (identical to the feedback when joint_calibration_enabled is
+    false). It is where the camera points now, whatever setpoint is
+    held, and it does not depend on leaf-tracker frames or on
+    LEAF_GIMBAL_MANUAL_STATUS replies.
+    """
+
+    id = MAVLINK_MSG_ID_LEAF_GIMBAL_MANUAL_ATTITUDE
+    msgname = "LEAF_GIMBAL_MANUAL_ATTITUDE"
+    fieldnames = ["pan_rad", "tilt_rad", "valid"]
+    ordered_fieldnames = ["pan_rad", "tilt_rad", "valid"]
+    fieldtypes = ["double", "double", "uint8_t"]
+    fielddisplays_by_name: Dict[str, str] = {}
+    fieldenums_by_name: Dict[str, str] = {}
+    fieldunits_by_name: Dict[str, str] = {"pan_rad": "rad", "tilt_rad": "rad"}
+    native_format = bytearray(b"<ddB")
+    orders = [0, 1, 2]
+    lengths = [1, 1, 1]
+    array_lengths = [0, 0, 0]
+    crc_extra = 174
+    unpacker = struct.Struct("<ddB")
+    instance_field = None
+    instance_offset = -1
+
+    def __init__(self, pan_rad: float, tilt_rad: float, valid: int):
+        MAVLink_message.__init__(self, MAVLink_leaf_gimbal_manual_attitude_message.id, MAVLink_leaf_gimbal_manual_attitude_message.msgname)
+        self._fieldnames = MAVLink_leaf_gimbal_manual_attitude_message.fieldnames
+        self._instance_field = MAVLink_leaf_gimbal_manual_attitude_message.instance_field
+        self._instance_offset = MAVLink_leaf_gimbal_manual_attitude_message.instance_offset
+        self.pan_rad = pan_rad
+        self.tilt_rad = tilt_rad
+        self.valid = valid
+
+    def pack(self, mav: "MAVLink", force_mavlink1: bool = False) -> bytes:
+        return self._pack(mav, self.crc_extra, self.unpacker.pack(self.pan_rad, self.tilt_rad, self.valid), force_mavlink1=force_mavlink1)
+
+
+# Define name on the class for backwards compatibility (it is now msgname).
+# Done with setattr to hide the class variable from mypy.
+setattr(MAVLink_leaf_gimbal_manual_attitude_message, "name", mavlink_msg_deprecated_name_property())
+
+
+class MAVLink_leaf_vision_lock_approve_command_message(MAVLink_message):
+    """
+    Ground-station approval of the vision tracker's current lock as
+    the target (GS to drone). With config-
+    racer.chasing_on_tracker_lock = refuel_on_external_command it
+    switches CHASING to REFUEL while the tracker is locked; otherwise
+    it has no effect. Each addressed packet is one approval; a lock
+    that is lost and regained needs a new one.
+    """
+
+    id = MAVLINK_MSG_ID_LEAF_VISION_LOCK_APPROVE_COMMAND
+    msgname = "LEAF_VISION_LOCK_APPROVE_COMMAND"
+    fieldnames = ["request_id", "target_system", "target_component"]
+    ordered_fieldnames = ["request_id", "target_system", "target_component"]
+    fieldtypes = ["uint32_t", "uint8_t", "uint8_t"]
+    fielddisplays_by_name: Dict[str, str] = {}
+    fieldenums_by_name: Dict[str, str] = {}
+    fieldunits_by_name: Dict[str, str] = {}
+    native_format = bytearray(b"<IBB")
+    orders = [0, 1, 2]
+    lengths = [1, 1, 1]
+    array_lengths = [0, 0, 0]
+    crc_extra = 28
+    unpacker = struct.Struct("<IBB")
+    instance_field = None
+    instance_offset = -1
+
+    def __init__(self, request_id: int, target_system: int, target_component: int):
+        MAVLink_message.__init__(self, MAVLink_leaf_vision_lock_approve_command_message.id, MAVLink_leaf_vision_lock_approve_command_message.msgname)
+        self._fieldnames = MAVLink_leaf_vision_lock_approve_command_message.fieldnames
+        self._instance_field = MAVLink_leaf_vision_lock_approve_command_message.instance_field
+        self._instance_offset = MAVLink_leaf_vision_lock_approve_command_message.instance_offset
+        self.request_id = request_id
+        self.target_system = target_system
+        self.target_component = target_component
+
+    def pack(self, mav: "MAVLink", force_mavlink1: bool = False) -> bytes:
+        return self._pack(mav, self.crc_extra, self.unpacker.pack(self.request_id, self.target_system, self.target_component), force_mavlink1=force_mavlink1)
+
+
+# Define name on the class for backwards compatibility (it is now msgname).
+# Done with setattr to hide the class variable from mypy.
+setattr(MAVLink_leaf_vision_lock_approve_command_message, "name", mavlink_msg_deprecated_name_property())
+
+
+class MAVLink_leaf_leader_prior_status_message(MAVLink_message):
+    """
+    Leader prior (predetermined) path: whether the follower has one,
+    uses it, and where the leader sits on it. Sent about once a second
+    whether or not a GPS view is leased; the path points themselves go
+    as LEAF_GPS_PLAN_CHUNK kind 4.
+    """
+
+    id = MAVLINK_MSG_ID_LEAF_LEADER_PRIOR_STATUS
+    msgname = "LEAF_LEADER_PRIOR_STATUS"
+    fieldnames = ["sample_time_us", "revision", "name_hash", "length_m", "progress_m", "cross_track_m", "along_speed_mps", "max_cross_track_m", "points", "leader_system", "leader_component", "state", "active_model", "closed", "source", "name", "session_id", "deviation_count", "centre_lat_deg", "centre_lon_deg", "east_m", "north_m", "rotation_rad", "scale", "confirmation_s", "required_s", "alignment_held"]
+    ordered_fieldnames = ["sample_time_us", "revision", "name_hash", "length_m", "progress_m", "cross_track_m", "along_speed_mps", "max_cross_track_m", "points", "leader_system", "leader_component", "state", "active_model", "closed", "source", "name", "session_id", "deviation_count", "centre_lat_deg", "centre_lon_deg", "east_m", "north_m", "rotation_rad", "scale", "confirmation_s", "required_s", "alignment_held"]
+    fieldtypes = ["uint64_t", "uint32_t", "uint32_t", "float", "float", "float", "float", "float", "uint16_t", "uint8_t", "uint8_t", "uint8_t", "uint8_t", "uint8_t", "uint8_t", "char", "uint64_t", "uint32_t", "double", "double", "float", "float", "float", "float", "float", "float", "uint8_t"]
+    fielddisplays_by_name: Dict[str, str] = {}
+    fieldenums_by_name: Dict[str, str] = {}
+    fieldunits_by_name: Dict[str, str] = {}
+    native_format = bytearray(b"<QIIfffffHBBBBBBcQIddffffffB")
+    orders = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
+    lengths = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    array_lengths = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    crc_extra = 177
+    unpacker = struct.Struct("<QIIfffffHBBBBBB24sQIddffffffB")
+    instance_field = None
+    instance_offset = -1
+
+    def __init__(self, sample_time_us: int, revision: int, name_hash: int, length_m: float, progress_m: float, cross_track_m: float, along_speed_mps: float, max_cross_track_m: float, points: int, leader_system: int, leader_component: int, state: int, active_model: int, closed: int, source: int, name: bytes, session_id: int = 0, deviation_count: int = 0, centre_lat_deg: float = 0, centre_lon_deg: float = 0, east_m: float = 0, north_m: float = 0, rotation_rad: float = 0, scale: float = 0, confirmation_s: float = 0, required_s: float = 0, alignment_held: int = 0):
+        MAVLink_message.__init__(self, MAVLink_leaf_leader_prior_status_message.id, MAVLink_leaf_leader_prior_status_message.msgname)
+        self._fieldnames = MAVLink_leaf_leader_prior_status_message.fieldnames
+        self._instance_field = MAVLink_leaf_leader_prior_status_message.instance_field
+        self._instance_offset = MAVLink_leaf_leader_prior_status_message.instance_offset
+        self.sample_time_us = sample_time_us
+        self.revision = revision
+        self.name_hash = name_hash
+        self.length_m = length_m
+        self.progress_m = progress_m
+        self.cross_track_m = cross_track_m
+        self.along_speed_mps = along_speed_mps
+        self.max_cross_track_m = max_cross_track_m
+        self.points = points
+        self.leader_system = leader_system
+        self.leader_component = leader_component
+        self.state = state
+        self.active_model = active_model
+        self.closed = closed
+        self.source = source
+        self._name_raw = name
+        self.name = name.split(b"\x00", 1)[0].decode("ascii", errors="replace")
+        self.session_id = session_id
+        self.deviation_count = deviation_count
+        self.centre_lat_deg = centre_lat_deg
+        self.centre_lon_deg = centre_lon_deg
+        self.east_m = east_m
+        self.north_m = north_m
+        self.rotation_rad = rotation_rad
+        self.scale = scale
+        self.confirmation_s = confirmation_s
+        self.required_s = required_s
+        self.alignment_held = alignment_held
+
+    def pack(self, mav: "MAVLink", force_mavlink1: bool = False) -> bytes:
+        return self._pack(mav, self.crc_extra, self.unpacker.pack(self.sample_time_us, self.revision, self.name_hash, self.length_m, self.progress_m, self.cross_track_m, self.along_speed_mps, self.max_cross_track_m, self.points, self.leader_system, self.leader_component, self.state, self.active_model, self.closed, self.source, self._name_raw, self.session_id, self.deviation_count, self.centre_lat_deg, self.centre_lon_deg, self.east_m, self.north_m, self.rotation_rad, self.scale, self.confirmation_s, self.required_s, self.alignment_held), force_mavlink1=force_mavlink1)
+
+
+# Define name on the class for backwards compatibility (it is now msgname).
+# Done with setattr to hide the class variable from mypy.
+setattr(MAVLink_leaf_leader_prior_status_message, "name", mavlink_msg_deprecated_name_property())
 
 
 class MAVLink_sys_status_message(MAVLink_message):
@@ -21332,6 +21501,9 @@ mavlink_map: Dict[int, Type[MAVLink_message]] = {
     MAVLINK_MSG_ID_LEAF_ARM_CLEARANCE_STATUS: MAVLink_leaf_arm_clearance_status_message,
     MAVLINK_MSG_ID_LEAF_RACER_NAV_STATE: MAVLink_leaf_racer_nav_state_message,
     MAVLINK_MSG_ID_LEAF_FC_LOOP_TIME: MAVLink_leaf_fc_loop_time_message,
+    MAVLINK_MSG_ID_LEAF_GIMBAL_MANUAL_ATTITUDE: MAVLink_leaf_gimbal_manual_attitude_message,
+    MAVLINK_MSG_ID_LEAF_VISION_LOCK_APPROVE_COMMAND: MAVLink_leaf_vision_lock_approve_command_message,
+    MAVLINK_MSG_ID_LEAF_LEADER_PRIOR_STATUS: MAVLink_leaf_leader_prior_status_message,
     MAVLINK_MSG_ID_SYS_STATUS: MAVLink_sys_status_message,
     MAVLINK_MSG_ID_SYSTEM_TIME: MAVLink_system_time_message,
     MAVLINK_MSG_ID_PING: MAVLink_ping_message,
@@ -23730,7 +23902,7 @@ class MAVLink(object):
         leader_speed_mps          : Prediction speed at solve time, metres per second. (type:float)
         follower_speed_mps        : Horizontal follower speed at solve time, metres per second. (type:float)
         route_progress_m          : Distance along the retained or accepted planner path, metres. (type:float)
-        prediction_model          : 0 linear, 1 quadratic, 2 circular. (type:uint8_t)
+        prediction_model          : 0 linear, 1 quadratic, 2 circular, 3 path. (type:uint8_t)
         outcome                   : 0 unavailable, 1 accepted, 2 retained, 3 rejected, 4 chasing. (type:uint8_t)
         flags                     : Bit 0 candidate feasible, bit 1 budget exceeded, bit 2 capacity exceeded, bit 3 front approach. (type:uint8_t)
         family                    : lfp Family. (type:uint8_t)
@@ -23771,7 +23943,7 @@ class MAVLink(object):
         leader_speed_mps          : Prediction speed at solve time, metres per second. (type:float)
         follower_speed_mps        : Horizontal follower speed at solve time, metres per second. (type:float)
         route_progress_m          : Distance along the retained or accepted planner path, metres. (type:float)
-        prediction_model          : 0 linear, 1 quadratic, 2 circular. (type:uint8_t)
+        prediction_model          : 0 linear, 1 quadratic, 2 circular, 3 path. (type:uint8_t)
         outcome                   : 0 unavailable, 1 accepted, 2 retained, 3 rejected, 4 chasing. (type:uint8_t)
         flags                     : Bit 0 candidate feasible, bit 1 budget exceeded, bit 2 capacity exceeded, bit 3 front approach. (type:uint8_t)
         family                    : lfp Family. (type:uint8_t)
@@ -23866,7 +24038,7 @@ class MAVLink(object):
         window_count              : Total points in this atomic window. (type:uint16_t)
         offset                    : Chunk offset within window. (type:uint16_t)
         count                     : Valid array entries, 1 to 16. (type:uint8_t)
-        kind                      : 0 accepted route, 1 scheduled continuation, 2 sampled leader prediction, 3 last trimmed source. (type:uint8_t)
+        kind                      : 0 accepted route, 1 scheduled continuation, 2 sampled leader prediction, 3 last trimmed source, 4 leader prior path (exact points; flags bit 2 = closed loop). (type:uint8_t)
         flags                     : Bit 0 full source included; bit 1 sampled approximation. (type:uint8_t)
         lat_1e7                   : Point latitudes. (type:int32_t)
         lon_1e7                   : Point longitudes. (type:int32_t)
@@ -23893,7 +24065,7 @@ class MAVLink(object):
         window_count              : Total points in this atomic window. (type:uint16_t)
         offset                    : Chunk offset within window. (type:uint16_t)
         count                     : Valid array entries, 1 to 16. (type:uint8_t)
-        kind                      : 0 accepted route, 1 scheduled continuation, 2 sampled leader prediction, 3 last trimmed source. (type:uint8_t)
+        kind                      : 0 accepted route, 1 scheduled continuation, 2 sampled leader prediction, 3 last trimmed source, 4 leader prior path (exact points; flags bit 2 = closed loop). (type:uint8_t)
         flags                     : Bit 0 full source included; bit 1 sampled approximation. (type:uint8_t)
         lat_1e7                   : Point latitudes. (type:int32_t)
         lon_1e7                   : Point longitudes. (type:int32_t)
@@ -24189,6 +24361,166 @@ class MAVLink(object):
 
         """
         self.send(self.leaf_fc_loop_time_encode(p95_us, max_us, loop_period_us), force_mavlink1=force_mavlink1)
+
+    def leaf_gimbal_manual_attitude_encode(self, pan_rad: float, tilt_rad: float, valid: int) -> MAVLink_leaf_gimbal_manual_attitude_message:
+        """
+        The gimbal's measured joints (drone to GS), sent periodically at
+        config-
+        gimbal_allxf_40d.mavlink_manual_attitude_publish_rate_hz in
+        every leaf-tracker state but LOCK, whether or not manual
+        control is active. In LOCK it is not sent:
+        LEAF_GIMBAL_MATCHED_ATTITUDE reports the joints of each
+        measured frame there. A ground station reads the joints from
+        LEAF_GIMBAL_MATCHED_ATTITUDE in LOCK and from this message in
+        every other state. Pan is the inner joint, tilt the outer.
+        True joint radians, the frame of LEAF_GIMBAL_MATCHED_ATTITUDE
+        and of the manual setpoints: the C40D joint feedback mapped
+        through config-gimbal's joint calibration (identical to the
+        feedback when joint_calibration_enabled is false). It is where
+        the camera points now, whatever setpoint is held, and it does
+        not depend on leaf-tracker frames or on
+        LEAF_GIMBAL_MANUAL_STATUS replies.
+
+        pan_rad                   : Measured pan joint, true joint. [rad] (type:double)
+        tilt_rad                  : Measured tilt joint, true joint. [rad] (type:double)
+        valid                     : 1 when the joints are a current C40D feedback sample; 0 when there is none (gimbal serial link dead or silent, stale feedback, session not ready). Ignore angles when 0. (type:uint8_t)
+
+        """
+        return MAVLink_leaf_gimbal_manual_attitude_message(pan_rad, tilt_rad, valid)
+
+    def leaf_gimbal_manual_attitude_send(self, pan_rad: float, tilt_rad: float, valid: int, force_mavlink1: bool = False) -> None:
+        """
+        The gimbal's measured joints (drone to GS), sent periodically at
+        config-
+        gimbal_allxf_40d.mavlink_manual_attitude_publish_rate_hz in
+        every leaf-tracker state but LOCK, whether or not manual
+        control is active. In LOCK it is not sent:
+        LEAF_GIMBAL_MATCHED_ATTITUDE reports the joints of each
+        measured frame there. A ground station reads the joints from
+        LEAF_GIMBAL_MATCHED_ATTITUDE in LOCK and from this message in
+        every other state. Pan is the inner joint, tilt the outer.
+        True joint radians, the frame of LEAF_GIMBAL_MATCHED_ATTITUDE
+        and of the manual setpoints: the C40D joint feedback mapped
+        through config-gimbal's joint calibration (identical to the
+        feedback when joint_calibration_enabled is false). It is where
+        the camera points now, whatever setpoint is held, and it does
+        not depend on leaf-tracker frames or on
+        LEAF_GIMBAL_MANUAL_STATUS replies.
+
+        pan_rad                   : Measured pan joint, true joint. [rad] (type:double)
+        tilt_rad                  : Measured tilt joint, true joint. [rad] (type:double)
+        valid                     : 1 when the joints are a current C40D feedback sample; 0 when there is none (gimbal serial link dead or silent, stale feedback, session not ready). Ignore angles when 0. (type:uint8_t)
+
+        """
+        self.send(self.leaf_gimbal_manual_attitude_encode(pan_rad, tilt_rad, valid), force_mavlink1=force_mavlink1)
+
+    def leaf_vision_lock_approve_command_encode(self, request_id: int, target_system: int, target_component: int) -> MAVLink_leaf_vision_lock_approve_command_message:
+        """
+        Ground-station approval of the vision tracker's current lock as the
+        target (GS to drone). With config-
+        racer.chasing_on_tracker_lock = refuel_on_external_command it
+        switches CHASING to REFUEL while the tracker is locked;
+        otherwise it has no effect. Each addressed packet is one
+        approval; a lock that is lost and regained needs a new one.
+
+        request_id                : Ground station request correlation ID. (type:uint32_t)
+        target_system             : Aircraft MAVLink system ID; broadcast is not accepted. (type:uint8_t)
+        target_component          : LeafFC component ID. (type:uint8_t)
+
+        """
+        return MAVLink_leaf_vision_lock_approve_command_message(request_id, target_system, target_component)
+
+    def leaf_vision_lock_approve_command_send(self, request_id: int, target_system: int, target_component: int, force_mavlink1: bool = False) -> None:
+        """
+        Ground-station approval of the vision tracker's current lock as the
+        target (GS to drone). With config-
+        racer.chasing_on_tracker_lock = refuel_on_external_command it
+        switches CHASING to REFUEL while the tracker is locked;
+        otherwise it has no effect. Each addressed packet is one
+        approval; a lock that is lost and regained needs a new one.
+
+        request_id                : Ground station request correlation ID. (type:uint32_t)
+        target_system             : Aircraft MAVLink system ID; broadcast is not accepted. (type:uint8_t)
+        target_component          : LeafFC component ID. (type:uint8_t)
+
+        """
+        self.send(self.leaf_vision_lock_approve_command_encode(request_id, target_system, target_component), force_mavlink1=force_mavlink1)
+
+    def leaf_leader_prior_status_encode(self, sample_time_us: int, revision: int, name_hash: int, length_m: float, progress_m: float, cross_track_m: float, along_speed_mps: float, max_cross_track_m: float, points: int, leader_system: int, leader_component: int, state: int, active_model: int, closed: int, source: int, name: bytes, session_id: int = 0, deviation_count: int = 0, centre_lat_deg: float = 0, centre_lon_deg: float = 0, east_m: float = 0, north_m: float = 0, rotation_rad: float = 0, scale: float = 0, confirmation_s: float = 0, required_s: float = 0, alignment_held: int = 0) -> MAVLink_leaf_leader_prior_status_message:
+        """
+        Leader prior (predetermined) path: whether the follower has one, uses
+        it, and where the leader sits on it. Sent about once a second
+        whether or not a GPS view is leased; the path points
+        themselves go as LEAF_GPS_PLAN_CHUNK kind 4.
+
+        sample_time_us            : Monotonic sample time, microseconds. (type:uint64_t)
+        revision                  : Path revision from the configuration, 0 = none. (type:uint32_t)
+        name_hash                 : FNV-1a hash of the path name. (type:uint32_t)
+        length_m                  : Path length, metres; NaN when none. (type:float)
+        progress_m                : Leader progress along the path, metres; NaN when not placed. (type:float)
+        cross_track_m             : Signed leader cross-track offset, metres (+ = left of the path direction); NaN when not placed. (type:float)
+        along_speed_mps           : Leader speed along the path, m/s; NaN when not placed. (type:float)
+        max_cross_track_m         : Cross-track limit above which the fitted prediction is used, metres. (type:float)
+        points                    : Path point count. (type:uint16_t)
+        leader_system             : Leader MAVLink system ID the path is assigned to. (type:uint8_t)
+        leader_component          : Leader MAVLink component ID. (type:uint8_t)
+        state                     : 0 disabled, 1 enabled but no path, 2 path assigned to another leader, 3 invalid path, 4 loaded and waiting for the leader, 5 leader on its path (prediction = path), 6 leader off its path (fitted prediction), 7 too slow, 8 confirming, 9 reconfirming after deviation. (type:uint8_t)
+        active_model              : Prediction model in use: 0 linear, 1 quadratic, 2 circular, 3 path, 255 none. (type:uint8_t)
+        closed                    : 1 when the path loops. (type:uint8_t)
+        source                    : Where the path came from: 0 database, 1 file override. (type:uint8_t)
+        name                      : Path name, NUL padded. (type:char)
+        session_id                : Predictor session identity. Zero for legacy senders. (type:uint64_t)
+        deviation_count           : Confirmed path departures in this session. (type:uint32_t)
+        centre_lat_deg            : Reference curve centre latitude. (type:double)
+        centre_lon_deg            : Reference curve centre longitude. (type:double)
+        east_m                    : Shift east of centre. (type:float)
+        north_m                   : Shift north of centre. (type:float)
+        rotation_rad              : Counterclockwise rotation in east/north coordinates. (type:float)
+        scale                     : Uniform scale about centre. Zero for legacy senders. (type:float)
+        confirmation_s            : Reliable interval so far. (type:float)
+        required_s                : Required reliable interval. (type:float)
+        alignment_held            : Previous confirmed alignment frozen after a deviation. (type:uint8_t)
+
+        """
+        return MAVLink_leaf_leader_prior_status_message(sample_time_us, revision, name_hash, length_m, progress_m, cross_track_m, along_speed_mps, max_cross_track_m, points, leader_system, leader_component, state, active_model, closed, source, name, session_id, deviation_count, centre_lat_deg, centre_lon_deg, east_m, north_m, rotation_rad, scale, confirmation_s, required_s, alignment_held)
+
+    def leaf_leader_prior_status_send(self, sample_time_us: int, revision: int, name_hash: int, length_m: float, progress_m: float, cross_track_m: float, along_speed_mps: float, max_cross_track_m: float, points: int, leader_system: int, leader_component: int, state: int, active_model: int, closed: int, source: int, name: bytes, session_id: int = 0, deviation_count: int = 0, centre_lat_deg: float = 0, centre_lon_deg: float = 0, east_m: float = 0, north_m: float = 0, rotation_rad: float = 0, scale: float = 0, confirmation_s: float = 0, required_s: float = 0, alignment_held: int = 0, force_mavlink1: bool = False) -> None:
+        """
+        Leader prior (predetermined) path: whether the follower has one, uses
+        it, and where the leader sits on it. Sent about once a second
+        whether or not a GPS view is leased; the path points
+        themselves go as LEAF_GPS_PLAN_CHUNK kind 4.
+
+        sample_time_us            : Monotonic sample time, microseconds. (type:uint64_t)
+        revision                  : Path revision from the configuration, 0 = none. (type:uint32_t)
+        name_hash                 : FNV-1a hash of the path name. (type:uint32_t)
+        length_m                  : Path length, metres; NaN when none. (type:float)
+        progress_m                : Leader progress along the path, metres; NaN when not placed. (type:float)
+        cross_track_m             : Signed leader cross-track offset, metres (+ = left of the path direction); NaN when not placed. (type:float)
+        along_speed_mps           : Leader speed along the path, m/s; NaN when not placed. (type:float)
+        max_cross_track_m         : Cross-track limit above which the fitted prediction is used, metres. (type:float)
+        points                    : Path point count. (type:uint16_t)
+        leader_system             : Leader MAVLink system ID the path is assigned to. (type:uint8_t)
+        leader_component          : Leader MAVLink component ID. (type:uint8_t)
+        state                     : 0 disabled, 1 enabled but no path, 2 path assigned to another leader, 3 invalid path, 4 loaded and waiting for the leader, 5 leader on its path (prediction = path), 6 leader off its path (fitted prediction), 7 too slow, 8 confirming, 9 reconfirming after deviation. (type:uint8_t)
+        active_model              : Prediction model in use: 0 linear, 1 quadratic, 2 circular, 3 path, 255 none. (type:uint8_t)
+        closed                    : 1 when the path loops. (type:uint8_t)
+        source                    : Where the path came from: 0 database, 1 file override. (type:uint8_t)
+        name                      : Path name, NUL padded. (type:char)
+        session_id                : Predictor session identity. Zero for legacy senders. (type:uint64_t)
+        deviation_count           : Confirmed path departures in this session. (type:uint32_t)
+        centre_lat_deg            : Reference curve centre latitude. (type:double)
+        centre_lon_deg            : Reference curve centre longitude. (type:double)
+        east_m                    : Shift east of centre. (type:float)
+        north_m                   : Shift north of centre. (type:float)
+        rotation_rad              : Counterclockwise rotation in east/north coordinates. (type:float)
+        scale                     : Uniform scale about centre. Zero for legacy senders. (type:float)
+        confirmation_s            : Reliable interval so far. (type:float)
+        required_s                : Required reliable interval. (type:float)
+        alignment_held            : Previous confirmed alignment frozen after a deviation. (type:uint8_t)
+
+        """
+        self.send(self.leaf_leader_prior_status_encode(sample_time_us, revision, name_hash, length_m, progress_m, cross_track_m, along_speed_mps, max_cross_track_m, points, leader_system, leader_component, state, active_model, closed, source, name, session_id, deviation_count, centre_lat_deg, centre_lon_deg, east_m, north_m, rotation_rad, scale, confirmation_s, required_s, alignment_held), force_mavlink1=force_mavlink1)
 
     def sys_status_encode(self, onboard_control_sensors_present: int, onboard_control_sensors_enabled: int, onboard_control_sensors_health: int, load: int, voltage_battery: int, current_battery: int, battery_remaining: int, drop_rate_comm: int, errors_comm: int, errors_count1: int, errors_count2: int, errors_count3: int, errors_count4: int, onboard_control_sensors_present_extended: int = 0, onboard_control_sensors_enabled_extended: int = 0, onboard_control_sensors_health_extended: int = 0) -> MAVLink_sys_status_message:
         """
