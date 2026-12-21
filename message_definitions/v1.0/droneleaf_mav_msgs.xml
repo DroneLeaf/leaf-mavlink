@@ -936,7 +936,7 @@
       <field type="uint16_t" name="window_count">Total points in this atomic window.</field>
       <field type="uint16_t" name="offset">Chunk offset within window.</field>
       <field type="uint8_t" name="count">Valid array entries, 1 to 16.</field>
-      <field type="uint8_t" name="kind">0 accepted route, 1 scheduled continuation, 2 sampled leader prediction, 3 last trimmed source, 4 leader prior path (exact points; flags bit 2 = closed loop).</field>
+      <field type="uint8_t" name="kind">0 accepted route, 1 scheduled continuation, 2 sampled leader prediction, 3 last trimmed source.</field>
       <field type="uint8_t" name="flags">Bit 0 full source included; bit 1 sampled approximation.</field>
       <field type="int32_t[16]" name="lat_1e7">Point latitudes.</field>
       <field type="int32_t[16]" name="lon_1e7">Point longitudes.</field>
@@ -1021,35 +1021,36 @@
       <field type="uint8_t" name="target_component">LeafFC component ID.</field>
     </message>
     <message id="77083" name="LEAF_LEADER_PRIOR_STATUS">
-      <description>Leader prior (predetermined) path: whether the follower has one, uses it, and where the leader sits on it. Sent about once a second whether or not a GPS view is leased; the path points themselves go as LEAF_GPS_PLAN_CHUNK kind 4.</description>
+      <description>Leader prior (predetermined) path: its state on the follower and where the leader sits on it. Sent at config-gps_mission_telemetry.prior_status_rate_hz whether or not a GPS view is leased. The path points are not sent: the ground station reads config-leader_prior_path from the drone's database and draws it only when revision and name_hash match.</description>
+      <field type="uint64_t" name="boot_id">Process incarnation.</field>
       <field type="uint64_t" name="sample_time_us">Monotonic sample time, microseconds.</field>
+      <field type="uint64_t" name="session_id">Alignment session; a new one starts on every leader timeout or predictor reset.</field>
       <field type="uint32_t" name="revision">Path revision from the configuration, 0 = none.</field>
       <field type="uint32_t" name="name_hash">FNV-1a hash of the path name.</field>
-      <field type="float" name="length_m">Path length, metres; NaN when none.</field>
-      <field type="float" name="progress_m">Leader progress along the path, metres; NaN when not placed.</field>
+      <field type="uint32_t" name="deviation_count">Departures from an on-path alignment in this session.</field>
+      <field type="int32_t" name="centre_lat_1e7">Latitude of the rounded reference curve's centre, degrees x 1e7.</field>
+      <field type="int32_t" name="centre_lon_1e7">Longitude of the rounded reference curve's centre, degrees x 1e7.</field>
+      <field type="float" name="length_m">Aligned path length, metres; NaN when none.</field>
+      <field type="float" name="progress_m">Leader progress along the aligned path, metres; NaN when not placed.</field>
       <field type="float" name="cross_track_m">Signed leader cross-track offset, metres (+ = left of the path direction); NaN when not placed.</field>
       <field type="float" name="along_speed_mps">Leader speed along the path, m/s; NaN when not placed.</field>
-      <field type="float" name="max_cross_track_m">Cross-track limit above which the fitted prediction is used, metres.</field>
-      <field type="uint16_t" name="points">Path point count.</field>
+      <field type="float" name="max_cross_track_m">Cross-track limit above which the leader leaves the path, metres.</field>
+      <field type="float" name="corner_lead_m">Corner rounding lead the follower used to build the reference curve, metres.</field>
+      <field type="float" name="east_m">Alignment shift east of the centre, metres.</field>
+      <field type="float" name="north_m">Alignment shift north of the centre, metres.</field>
+      <field type="float" name="rotation_rad">Alignment rotation about the centre, counterclockwise in east/north, radians.</field>
+      <field type="float" name="scale">Alignment uniform scale about the centre.</field>
+      <field type="float" name="confirmation_s">Time spent so far in CONFIRMING or RECOVERING, seconds.</field>
+      <field type="float" name="required_s">Time CONFIRMING or RECOVERING needs before ON_PATH, seconds.</field>
+      <field type="uint16_t" name="points">Configured path point count.</field>
       <field type="uint8_t" name="leader_system">Leader MAVLink system ID the path is assigned to.</field>
       <field type="uint8_t" name="leader_component">Leader MAVLink component ID.</field>
-      <field type="uint8_t" name="state">0 disabled, 1 enabled but no path, 2 path assigned to another leader, 3 invalid path, 4 loaded and waiting for the leader, 5 leader on its path (prediction = path), 6 leader off its path (fitted prediction), 7 too slow, 8 confirming, 9 reconfirming after deviation.</field>
+      <field type="uint8_t" name="state">0 disabled, 1 waiting for the leader, 2 searching for the alignment, 3 confirming a new alignment, 4 on path (prediction = path), 5 alignment held after a departure, 6 confirming the held alignment again.</field>
+      <field type="uint8_t" name="reason">Why the leader is not on its path (state 2 or 5): 0 none, 1 off the path, 2 too slow along it.</field>
       <field type="uint8_t" name="active_model">Prediction model in use: 0 linear, 1 quadratic, 2 circular, 3 path, 255 none.</field>
       <field type="uint8_t" name="closed">1 when the path loops.</field>
       <field type="uint8_t" name="source">Where the path came from: 0 database, 1 file override.</field>
       <field type="char[24]" name="name">Path name, NUL padded.</field>
-      <extensions/>
-      <field type="uint64_t" name="session_id">Predictor session identity. Zero for legacy senders.</field>
-      <field type="uint32_t" name="deviation_count">Confirmed path departures in this session.</field>
-      <field type="double" name="centre_lat_deg">Reference curve centre latitude.</field>
-      <field type="double" name="centre_lon_deg">Reference curve centre longitude.</field>
-      <field type="float" name="east_m">Shift east of centre.</field>
-      <field type="float" name="north_m">Shift north of centre.</field>
-      <field type="float" name="rotation_rad">Counterclockwise rotation in east/north coordinates.</field>
-      <field type="float" name="scale">Uniform scale about centre. Zero for legacy senders.</field>
-      <field type="float" name="confirmation_s">Reliable interval so far.</field>
-      <field type="float" name="required_s">Required reliable interval.</field>
-      <field type="uint8_t" name="alignment_held">Previous confirmed alignment frozen after a deviation.</field>
     </message>
   </messages>
 </mavlink>
