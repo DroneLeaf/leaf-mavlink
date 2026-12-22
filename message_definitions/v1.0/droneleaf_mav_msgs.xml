@@ -372,22 +372,48 @@
     </enum>
     <enum name="LEAF_GIMBAL_LINK_STATE">
       <description>HEAR_FC C40DSession state: health of the serial link to the gimbal.</description>
-      <entry value="0" name="LEAF_GIMBAL_LINK_INITIALIZING"><description>First handshake after FC start.</description></entry>
-      <entry value="1" name="LEAF_GIMBAL_LINK_READY"><description>Handshake acknowledged, telemetry live, gimbal follows the command.</description></entry>
-      <entry value="2" name="LEAF_GIMBAL_LINK_LOST"><description>No telemetry through a whole handshake attempt: check gimbal power and the serial cable.</description></entry>
-      <entry value="3" name="LEAF_GIMBAL_LINK_DISABLED"><description>Gimbal disabled in config-gimbal_allxf_40d.</description></entry>
-      <entry value="4" name="LEAF_GIMBAL_LINK_RECONNECTING"><description>Re-handshake in progress while the pose is held.</description></entry>
-      <entry value="5" name="LEAF_GIMBAL_LINK_FAULT"><description>Gimbal reports a fault, refuses the handshake or stays past an axis limit: power-cycle the gimbal if it does not clear.</description></entry>
-      <entry value="6" name="LEAF_GIMBAL_LINK_UNSUPPORTED_FIRMWARE"><description>Gimbal firmware below 0x23: update the gimbal.</description></entry>
-      <entry value="7" name="LEAF_GIMBAL_LINK_NOT_FOLLOWING"><description>Link healthy but the gimbal does not reach the command: check the cable and for obstructions.</description></entry>
+      <entry value="0" name="LEAF_GIMBAL_LINK_INITIALIZING">
+        <description>First handshake after FC start.</description>
+      </entry>
+      <entry value="1" name="LEAF_GIMBAL_LINK_READY">
+        <description>Handshake acknowledged, telemetry live, gimbal follows the command.</description>
+      </entry>
+      <entry value="2" name="LEAF_GIMBAL_LINK_LOST">
+        <description>No telemetry through a whole handshake attempt: check gimbal power and the serial cable.</description>
+      </entry>
+      <entry value="3" name="LEAF_GIMBAL_LINK_DISABLED">
+        <description>Gimbal disabled in config-gimbal_allxf_40d.</description>
+      </entry>
+      <entry value="4" name="LEAF_GIMBAL_LINK_RECONNECTING">
+        <description>Re-handshake in progress while the pose is held.</description>
+      </entry>
+      <entry value="5" name="LEAF_GIMBAL_LINK_FAULT">
+        <description>Gimbal reports a fault, refuses the handshake or stays past an axis limit: power-cycle the gimbal if it does not clear.</description>
+      </entry>
+      <entry value="6" name="LEAF_GIMBAL_LINK_UNSUPPORTED_FIRMWARE">
+        <description>Gimbal firmware below 0x23: update the gimbal.</description>
+      </entry>
+      <entry value="7" name="LEAF_GIMBAL_LINK_NOT_FOLLOWING">
+        <description>Link healthy but the gimbal does not reach the command: check the cable and for obstructions.</description>
+      </entry>
     </enum>
     <enum name="LEAF_GIMBAL_MODE">
       <description>HEAR_FC GimbalModeManager state: what the gimbal is allowed to do.</description>
-      <entry value="0" name="LEAF_GIMBAL_MODE_HOME"><description>Automatic pointing forbidden in this racer mode.</description></entry>
-      <entry value="1" name="LEAF_GIMBAL_MODE_TRACKING"><description>Follows a vision lock.</description></entry>
-      <entry value="2" name="LEAF_GIMBAL_MODE_ACQUIRING"><description>Cues on the leader estimate and follows a vision lock.</description></entry>
-      <entry value="3" name="LEAF_GIMBAL_MODE_MANUAL"><description>Ground-station manual control.</description></entry>
-      <entry value="4" name="LEAF_GIMBAL_MODE_FAULT"><description>Confirmed gimbal link fault: vision modes end and ReFuel is blocked.</description></entry>
+      <entry value="0" name="LEAF_GIMBAL_MODE_HOME">
+        <description>Automatic pointing forbidden in this racer mode.</description>
+      </entry>
+      <entry value="1" name="LEAF_GIMBAL_MODE_TRACKING">
+        <description>Follows a vision lock.</description>
+      </entry>
+      <entry value="2" name="LEAF_GIMBAL_MODE_ACQUIRING">
+        <description>Cues on the leader estimate and follows a vision lock.</description>
+      </entry>
+      <entry value="3" name="LEAF_GIMBAL_MODE_MANUAL">
+        <description>Ground-station manual control.</description>
+      </entry>
+      <entry value="4" name="LEAF_GIMBAL_MODE_FAULT">
+        <description>Confirmed gimbal link fault: vision modes end and ReFuel is blocked.</description>
+      </entry>
     </enum>
   </enums>
   <messages>
