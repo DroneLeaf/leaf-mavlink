@@ -28,9 +28,9 @@ typedef struct __mavlink_leaf_leader_prior_status_t {
  uint16_t points; /*<  Configured path point count.*/
  uint8_t leader_system; /*<  Leader MAVLink system ID the path is assigned to.*/
  uint8_t leader_component; /*<  Leader MAVLink component ID.*/
- uint8_t state; /*<  0 disabled, 1 waiting for the leader, 2 searching for the alignment, 3 confirming a new alignment, 4 on path (prediction = path), 5 alignment held after a departure, 6 confirming the held alignment again.*/
+ uint8_t state; /*<  0 disabled, 1 waiting for the leader, 2 searching for the snap, 3 confirming a new snap, 4 on path (prediction = prior loop), 5 snap held after a departure, 6 confirming the held snap again, 7 coasting: leader GPS lost on the loop, prediction = prior loop.*/
  uint8_t reason; /*<  Why the leader is not on its path (state 2 or 5): 0 none, 1 off the path, 2 too slow along it.*/
- uint8_t active_model; /*<  Prediction model in use: 0 linear, 1 quadratic, 2 circular, 3 path, 255 none.*/
+ uint8_t active_model; /*<  Prediction model in use: 0 linear, 1 quadratic, 2 circular, 3 prior loop, 255 none.*/
  uint8_t closed; /*<  1 when the path loops.*/
  uint8_t source; /*<  Where the path came from: 0 database, 1 file override.*/
  char name[24]; /*<  Path name, NUL padded.*/
@@ -148,9 +148,9 @@ typedef struct __mavlink_leaf_leader_prior_status_t {
  * @param points  Configured path point count.
  * @param leader_system  Leader MAVLink system ID the path is assigned to.
  * @param leader_component  Leader MAVLink component ID.
- * @param state  0 disabled, 1 waiting for the leader, 2 searching for the alignment, 3 confirming a new alignment, 4 on path (prediction = path), 5 alignment held after a departure, 6 confirming the held alignment again.
+ * @param state  0 disabled, 1 waiting for the leader, 2 searching for the snap, 3 confirming a new snap, 4 on path (prediction = prior loop), 5 snap held after a departure, 6 confirming the held snap again, 7 coasting: leader GPS lost on the loop, prediction = prior loop.
  * @param reason  Why the leader is not on its path (state 2 or 5): 0 none, 1 off the path, 2 too slow along it.
- * @param active_model  Prediction model in use: 0 linear, 1 quadratic, 2 circular, 3 path, 255 none.
+ * @param active_model  Prediction model in use: 0 linear, 1 quadratic, 2 circular, 3 prior loop, 255 none.
  * @param closed  1 when the path loops.
  * @param source  Where the path came from: 0 database, 1 file override.
  * @param name  Path name, NUL padded.
@@ -259,9 +259,9 @@ static inline uint16_t mavlink_msg_leaf_leader_prior_status_pack(uint8_t system_
  * @param points  Configured path point count.
  * @param leader_system  Leader MAVLink system ID the path is assigned to.
  * @param leader_component  Leader MAVLink component ID.
- * @param state  0 disabled, 1 waiting for the leader, 2 searching for the alignment, 3 confirming a new alignment, 4 on path (prediction = path), 5 alignment held after a departure, 6 confirming the held alignment again.
+ * @param state  0 disabled, 1 waiting for the leader, 2 searching for the snap, 3 confirming a new snap, 4 on path (prediction = prior loop), 5 snap held after a departure, 6 confirming the held snap again, 7 coasting: leader GPS lost on the loop, prediction = prior loop.
  * @param reason  Why the leader is not on its path (state 2 or 5): 0 none, 1 off the path, 2 too slow along it.
- * @param active_model  Prediction model in use: 0 linear, 1 quadratic, 2 circular, 3 path, 255 none.
+ * @param active_model  Prediction model in use: 0 linear, 1 quadratic, 2 circular, 3 prior loop, 255 none.
  * @param closed  1 when the path loops.
  * @param source  Where the path came from: 0 database, 1 file override.
  * @param name  Path name, NUL padded.
@@ -373,9 +373,9 @@ static inline uint16_t mavlink_msg_leaf_leader_prior_status_pack_status(uint8_t 
  * @param points  Configured path point count.
  * @param leader_system  Leader MAVLink system ID the path is assigned to.
  * @param leader_component  Leader MAVLink component ID.
- * @param state  0 disabled, 1 waiting for the leader, 2 searching for the alignment, 3 confirming a new alignment, 4 on path (prediction = path), 5 alignment held after a departure, 6 confirming the held alignment again.
+ * @param state  0 disabled, 1 waiting for the leader, 2 searching for the snap, 3 confirming a new snap, 4 on path (prediction = prior loop), 5 snap held after a departure, 6 confirming the held snap again, 7 coasting: leader GPS lost on the loop, prediction = prior loop.
  * @param reason  Why the leader is not on its path (state 2 or 5): 0 none, 1 off the path, 2 too slow along it.
- * @param active_model  Prediction model in use: 0 linear, 1 quadratic, 2 circular, 3 path, 255 none.
+ * @param active_model  Prediction model in use: 0 linear, 1 quadratic, 2 circular, 3 prior loop, 255 none.
  * @param closed  1 when the path loops.
  * @param source  Where the path came from: 0 database, 1 file override.
  * @param name  Path name, NUL padded.
@@ -523,9 +523,9 @@ static inline uint16_t mavlink_msg_leaf_leader_prior_status_encode_status(uint8_
  * @param points  Configured path point count.
  * @param leader_system  Leader MAVLink system ID the path is assigned to.
  * @param leader_component  Leader MAVLink component ID.
- * @param state  0 disabled, 1 waiting for the leader, 2 searching for the alignment, 3 confirming a new alignment, 4 on path (prediction = path), 5 alignment held after a departure, 6 confirming the held alignment again.
+ * @param state  0 disabled, 1 waiting for the leader, 2 searching for the snap, 3 confirming a new snap, 4 on path (prediction = prior loop), 5 snap held after a departure, 6 confirming the held snap again, 7 coasting: leader GPS lost on the loop, prediction = prior loop.
  * @param reason  Why the leader is not on its path (state 2 or 5): 0 none, 1 off the path, 2 too slow along it.
- * @param active_model  Prediction model in use: 0 linear, 1 quadratic, 2 circular, 3 path, 255 none.
+ * @param active_model  Prediction model in use: 0 linear, 1 quadratic, 2 circular, 3 prior loop, 255 none.
  * @param closed  1 when the path loops.
  * @param source  Where the path came from: 0 database, 1 file override.
  * @param name  Path name, NUL padded.
@@ -931,7 +931,7 @@ static inline uint8_t mavlink_msg_leaf_leader_prior_status_get_leader_component(
 /**
  * @brief Get field state from leaf_leader_prior_status message
  *
- * @return  0 disabled, 1 waiting for the leader, 2 searching for the alignment, 3 confirming a new alignment, 4 on path (prediction = path), 5 alignment held after a departure, 6 confirming the held alignment again.
+ * @return  0 disabled, 1 waiting for the leader, 2 searching for the snap, 3 confirming a new snap, 4 on path (prediction = prior loop), 5 snap held after a departure, 6 confirming the held snap again, 7 coasting: leader GPS lost on the loop, prediction = prior loop.
  */
 static inline uint8_t mavlink_msg_leaf_leader_prior_status_get_state(const mavlink_message_t* msg)
 {
@@ -951,7 +951,7 @@ static inline uint8_t mavlink_msg_leaf_leader_prior_status_get_reason(const mavl
 /**
  * @brief Get field active_model from leaf_leader_prior_status message
  *
- * @return  Prediction model in use: 0 linear, 1 quadratic, 2 circular, 3 path, 255 none.
+ * @return  Prediction model in use: 0 linear, 1 quadratic, 2 circular, 3 prior loop, 255 none.
  */
 static inline uint8_t mavlink_msg_leaf_leader_prior_status_get_active_model(const mavlink_message_t* msg)
 {

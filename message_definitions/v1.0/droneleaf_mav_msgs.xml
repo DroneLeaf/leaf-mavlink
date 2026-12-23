@@ -1090,9 +1090,9 @@
       <field type="uint16_t" name="points">Configured path point count.</field>
       <field type="uint8_t" name="leader_system">Leader MAVLink system ID the path is assigned to.</field>
       <field type="uint8_t" name="leader_component">Leader MAVLink component ID.</field>
-      <field type="uint8_t" name="state">0 disabled, 1 waiting for the leader, 2 searching for the alignment, 3 confirming a new alignment, 4 on path (prediction = path), 5 alignment held after a departure, 6 confirming the held alignment again.</field>
+      <field type="uint8_t" name="state">0 disabled, 1 waiting for the leader, 2 searching for the snap, 3 confirming a new snap, 4 on path (prediction = prior loop), 5 snap held after a departure, 6 confirming the held snap again, 7 coasting: leader GPS lost on the loop, prediction = prior loop.</field>
       <field type="uint8_t" name="reason">Why the leader is not on its path (state 2 or 5): 0 none, 1 off the path, 2 too slow along it.</field>
-      <field type="uint8_t" name="active_model">Prediction model in use: 0 linear, 1 quadratic, 2 circular, 3 path, 255 none.</field>
+      <field type="uint8_t" name="active_model">Prediction model in use: 0 linear, 1 quadratic, 2 circular, 3 prior loop, 255 none.</field>
       <field type="uint8_t" name="closed">1 when the path loops.</field>
       <field type="uint8_t" name="source">Where the path came from: 0 database, 1 file override.</field>
       <field type="char[24]" name="name">Path name, NUL padded.</field>
