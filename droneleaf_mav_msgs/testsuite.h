@@ -4467,13 +4467,17 @@ static void mavlink_test_leaf_gimbal_matched_attitude(uint8_t system_id, uint8_t
         uint8_t buffer[MAVLINK_MAX_PACKET_LEN];
         uint16_t i;
     mavlink_leaf_gimbal_matched_attitude_t packet_in = {
-        123.0,179.0,53
+        123.0,179.0,53,120,143.0,171.0,199.0
     };
     mavlink_leaf_gimbal_matched_attitude_t packet1, packet2;
         memset(&packet1, 0, sizeof(packet1));
         packet1.pan_rad = packet_in.pan_rad;
         packet1.tilt_rad = packet_in.tilt_rad;
         packet1.valid = packet_in.valid;
+        packet1.leader_direction_valid = packet_in.leader_direction_valid;
+        packet1.leader_direction_x = packet_in.leader_direction_x;
+        packet1.leader_direction_y = packet_in.leader_direction_y;
+        packet1.leader_direction_z = packet_in.leader_direction_z;
         
         
 #ifdef MAVLINK_STATUS_FLAG_OUT_MAVLINK1
@@ -4488,12 +4492,12 @@ static void mavlink_test_leaf_gimbal_matched_attitude(uint8_t system_id, uint8_t
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_leaf_gimbal_matched_attitude_pack(system_id, component_id, &msg , packet1.pan_rad , packet1.tilt_rad , packet1.valid );
+    mavlink_msg_leaf_gimbal_matched_attitude_pack(system_id, component_id, &msg , packet1.pan_rad , packet1.tilt_rad , packet1.valid , packet1.leader_direction_valid , packet1.leader_direction_x , packet1.leader_direction_y , packet1.leader_direction_z );
     mavlink_msg_leaf_gimbal_matched_attitude_decode(&msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_leaf_gimbal_matched_attitude_pack_chan(system_id, component_id, MAVLINK_COMM_0, &msg , packet1.pan_rad , packet1.tilt_rad , packet1.valid );
+    mavlink_msg_leaf_gimbal_matched_attitude_pack_chan(system_id, component_id, MAVLINK_COMM_0, &msg , packet1.pan_rad , packet1.tilt_rad , packet1.valid , packet1.leader_direction_valid , packet1.leader_direction_x , packet1.leader_direction_y , packet1.leader_direction_z );
     mavlink_msg_leaf_gimbal_matched_attitude_decode(&msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
@@ -4506,7 +4510,7 @@ static void mavlink_test_leaf_gimbal_matched_attitude(uint8_t system_id, uint8_t
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
         
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_leaf_gimbal_matched_attitude_send(MAVLINK_COMM_1 , packet1.pan_rad , packet1.tilt_rad , packet1.valid );
+    mavlink_msg_leaf_gimbal_matched_attitude_send(MAVLINK_COMM_1 , packet1.pan_rad , packet1.tilt_rad , packet1.valid , packet1.leader_direction_valid , packet1.leader_direction_x , packet1.leader_direction_y , packet1.leader_direction_z );
     mavlink_msg_leaf_gimbal_matched_attitude_decode(last_msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
@@ -4905,13 +4909,17 @@ static void mavlink_test_leaf_gimbal_manual_attitude(uint8_t system_id, uint8_t 
         uint8_t buffer[MAVLINK_MAX_PACKET_LEN];
         uint16_t i;
     mavlink_leaf_gimbal_manual_attitude_t packet_in = {
-        123.0,179.0,53
+        123.0,179.0,53,120,143.0,171.0,199.0
     };
     mavlink_leaf_gimbal_manual_attitude_t packet1, packet2;
         memset(&packet1, 0, sizeof(packet1));
         packet1.pan_rad = packet_in.pan_rad;
         packet1.tilt_rad = packet_in.tilt_rad;
         packet1.valid = packet_in.valid;
+        packet1.leader_direction_valid = packet_in.leader_direction_valid;
+        packet1.leader_direction_x = packet_in.leader_direction_x;
+        packet1.leader_direction_y = packet_in.leader_direction_y;
+        packet1.leader_direction_z = packet_in.leader_direction_z;
         
         
 #ifdef MAVLINK_STATUS_FLAG_OUT_MAVLINK1
@@ -4926,12 +4934,12 @@ static void mavlink_test_leaf_gimbal_manual_attitude(uint8_t system_id, uint8_t 
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_leaf_gimbal_manual_attitude_pack(system_id, component_id, &msg , packet1.pan_rad , packet1.tilt_rad , packet1.valid );
+    mavlink_msg_leaf_gimbal_manual_attitude_pack(system_id, component_id, &msg , packet1.pan_rad , packet1.tilt_rad , packet1.valid , packet1.leader_direction_valid , packet1.leader_direction_x , packet1.leader_direction_y , packet1.leader_direction_z );
     mavlink_msg_leaf_gimbal_manual_attitude_decode(&msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_leaf_gimbal_manual_attitude_pack_chan(system_id, component_id, MAVLINK_COMM_0, &msg , packet1.pan_rad , packet1.tilt_rad , packet1.valid );
+    mavlink_msg_leaf_gimbal_manual_attitude_pack_chan(system_id, component_id, MAVLINK_COMM_0, &msg , packet1.pan_rad , packet1.tilt_rad , packet1.valid , packet1.leader_direction_valid , packet1.leader_direction_x , packet1.leader_direction_y , packet1.leader_direction_z );
     mavlink_msg_leaf_gimbal_manual_attitude_decode(&msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
@@ -4944,7 +4952,7 @@ static void mavlink_test_leaf_gimbal_manual_attitude(uint8_t system_id, uint8_t 
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
         
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_leaf_gimbal_manual_attitude_send(MAVLINK_COMM_1 , packet1.pan_rad , packet1.tilt_rad , packet1.valid );
+    mavlink_msg_leaf_gimbal_manual_attitude_send(MAVLINK_COMM_1 , packet1.pan_rad , packet1.tilt_rad , packet1.valid , packet1.leader_direction_valid , packet1.leader_direction_x , packet1.leader_direction_y , packet1.leader_direction_z );
     mavlink_msg_leaf_gimbal_manual_attitude_decode(last_msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 

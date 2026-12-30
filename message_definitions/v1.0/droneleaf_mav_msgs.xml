@@ -1005,6 +1005,11 @@
       <field type="double" name="pan_rad" units="rad">LOS-matched inner pan (C40D pitch).</field>
       <field type="double" name="tilt_rad" units="rad">LOS-matched outer tilt (C40D roll).</field>
       <field type="uint8_t" name="valid">Current observation matched_attitude.valid: 1 valid, 0 invalid. Ignore angles when 0.</field>
+      <extensions/>
+      <field type="uint8_t" name="leader_direction_valid">1 when leader_direction_x/y/z hold where the INS places the leader when the message is built (not at the matched frame's time); 0 when there is none (no leader position estimate, INS not navigating, leader closer than 1 m) and from a sender without these fields. Ignore the direction when 0.</field>
+      <field type="float" name="leader_direction_x">INS leader direction, gimbal base frame x (image up at zero joints): the unit vector from the follower's INS position to the leader's position estimate, rotated by the INS attitude (HEAR_FC GimbalLeaderDirection, what the gimbal's leader cue points at before any search offset). Seen in the camera at the joints of this message: R(pan_rad, tilt_rad)^T times this vector, R being the config-gimbal rotation camera to gimbal base.</field>
+      <field type="float" name="leader_direction_y">INS leader direction, gimbal base frame y (image right at zero joints).</field>
+      <field type="float" name="leader_direction_z">INS leader direction, gimbal base frame z (the boresight at zero joints).</field>
     </message>
     <message id="77075" name="LEAF_GIMBAL_MANUAL_CONTROL">
       <description>Ground-station manual gimbal control. ACTIVATE puts the gimbal in HOLD and stops tracker, racer-mode and sine control of it; SETPOINT moves the held pose while active; DEACTIVATE restores automatic behaviour. Angles are FC joint degrees (pan inner, tilt outer): TRUE joints, the frame of LEAF_GIMBAL_MATCHED_ATTITUDE. With config-gimbal joint_calibration_enabled the FC maps a setpoint through the inverse joint calibration to the C40D's reported joints; disabled, they are the reported joints. Setpoints are clamped to the operating limits reported in LEAF_GIMBAL_MANUAL_STATUS. Each addressed packet is answered by one LEAF_GIMBAL_MANUAL_STATUS.</description>
@@ -1058,6 +1063,11 @@
       <field type="double" name="pan_rad" units="rad">Measured pan joint, true joint.</field>
       <field type="double" name="tilt_rad" units="rad">Measured tilt joint, true joint.</field>
       <field type="uint8_t" name="valid">1 when the joints are a current C40D feedback sample; 0 when there is none (gimbal serial link dead or silent, stale feedback, session not ready). Ignore angles when 0.</field>
+      <extensions/>
+      <field type="uint8_t" name="leader_direction_valid">1 when leader_direction_x/y/z hold where the INS places the leader when the message is built; 0 when there is none (no leader position estimate, INS not navigating, leader closer than 1 m) and from a sender without these fields. Ignore the direction when 0.</field>
+      <field type="float" name="leader_direction_x">INS leader direction, gimbal base frame x (image up at zero joints): the unit vector from the follower's INS position to the leader's position estimate, rotated by the INS attitude (HEAR_FC GimbalLeaderDirection, what the gimbal's leader cue points at before any search offset). Seen in the camera at the joints of this message: R(pan_rad, tilt_rad)^T times this vector, R being the config-gimbal rotation camera to gimbal base.</field>
+      <field type="float" name="leader_direction_y">INS leader direction, gimbal base frame y (image right at zero joints).</field>
+      <field type="float" name="leader_direction_z">INS leader direction, gimbal base frame z (the boresight at zero joints).</field>
     </message>
     <message id="77082" name="LEAF_VISION_LOCK_APPROVE_COMMAND">
       <description>Ground-station approval of the vision tracker's current lock as the target (GS to drone). With config-racer.chasing_on_tracker_lock = refuel_on_external_command it switches CHASING to REFUEL while the tracker is locked; otherwise it has no effect. Each addressed packet is one approval; a lock that is lost and regained needs a new one.</description>
